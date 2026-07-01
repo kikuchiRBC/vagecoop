@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>漢字の読み方クイズ</title>
+
+<style>
+body{
+    font-family: sans-serif;
+    text-align:center;
+    background:#f0f8ff;
+}
+
+#quiz{
+    width:500px;
+    margin:50px auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px gray;
+}
+
+h1{
+    color:#333;
+}
+
+#kanji{
+    font-size:60px;
+    margin:30px;
+}
+
+button{
+    width:200px;
+    margin:10px;
+    padding:10px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+#result{
+    font-size:24px;
+    margin:20px;
+    font-weight:bold;
+}
+
+#next{
+    display:none;
+}
+</style>
+
+</head>
+<body>
+<h1>漢字クイズ（第<span id="set">1</span>セット）</h1>
+<div id="count"></div>
+<div id="start">
+    <h2>セットを選んでください</h2>
+    <button onclick="startQuiz(1)">A（1～50）</button>
+    <button onclick="startQuiz(2)">B（51～100）</button>
+    <button onclick="startQuiz(3)">C（101～150）</button>
+     <button onclick="startQuiz(4)">D（151～200）</button>
+</div>
+
+<div id="quiz" style="display:none;">
+
+    <div id="kanji"></div>
+    <div id="choices"></div>
+    <div id="result"></div>
+    <button id="next" onclick="nextQuestion()">次の問題</button>
+
+</div>
+
+
+</div>
+
+<script>
+
+
+
+
+
+let allQuizData = [
+{
+    kanji:"携帯電話",
+    answer:"けいたいでんわ",
+    choices:["けいたいでんわ","けいでんわ","けいたでんわ","けいだいでんわ"]
+},
+{
+    kanji:"新規契約",
+    answer:"しんきけいやく",
+    choices:["しんきけいやく","しんぎけいやく","しんきけいしゃく","しんきけんやく"]
+},
+{
+    kanji:"適用条件",
+    answer:"てきようじょうけん",
+    choices:["てきようじょうけん","てきようじょうげん","てきようしょうけん","てきようじょうかん"]
+},
+{
+    kanji:"乗り換え",
+    answer:"のりかえ",
+    choices:["のりかえ","のりがえ","のりこえ","のりはえ"]
+},
+{
+    kanji:"契約変更",
+    answer:"けいやくへんこう",
+    choices:["けいやくへんこう","けいやくへんごう","けんやくへんこう","けいやくへんこ"]
+},
+{
+    kanji:"月額料金",
+    answer:"げつがくりょうきん",
+    choices:["げつがくりょうきん","げつがくようきん","げつがくりょきん","げっがくりょうきん"]
+},
+{
+    kanji:"事務手数料",
+    answer:"じむてすうりょう",
+    choices:["じむてすうりょう","じむてすりょう","じむしゅすうりょう","じぶてすうりょう"]
+},
+{
+    kanji:"定期契約",
+    answer:"ていきけいやく",
+    choices:["ていきけいやく","ていぎけいやく","ていきけんやく","ていきけいしゃく"]
+},
+{
+    kanji:"契約者",
+    answer:"けいやくしゃ",
+    choices:["けいやくしゃ","けんやくしゃ","けいやくもの","けいやくじゃ"]
+},
+{
+    kanji:"割引適用",
+    answer:"わりびきてきよう",
+    choices:["わりびきてきよう","わりひきてきよう","わりびきてきようう","わりびきてきょく"]
+},
+{
+    kanji:"加入",
+    answer:"かにゅう",
+    choices:["かにゅう","かいにゅう","かゆう","かじゅう"]
+},
+{
+    kanji:"解約",
+    answer:"かいやく",
+    choices:["かいやく","げやく","かいしゃく","かいよく"]
+},
+{
+    kanji:"取得",
+    answer:"しゅとく",
+    choices:["しゅとく","しゅどく","しゅうとく","しゅうどく"]
+},
+{
+    kanji:"違約金",
+    answer:"いやくきん",
+    choices:["いやくきん","いけいやくきん","いやくこん","いやっきん"]
+},
+{
+    kanji:"更新期間",
+    answer:"こうしんきかん",
+    choices:["こうしんきかん","こうじんきかん","こうしんじかん","こうしんきげん"]
+},
+{
+    kanji:"通信速度",
+    answer:"つうしんそくど",
+    choices:["つうしんそくど","つうしんはやさ","つうじんそくど","つうしんそっど"]
+},
+{
+    kanji:"無制限",
+    answer:"むせいげん",
+    choices:["むせいげん","むせげん","むしょうげん","むせいけん"]
+},
+{
+    kanji:"故障",
+    answer:"こしょう",
+    choices:["こしょう","こうしょう","こじょう","ごしょう"]
+},
+{
+    kanji:"盗難",
+    answer:"とうなん",
+    choices:["とうなん","ぬすみ","とうだん","とうねん"]
+},
+{
+    kanji:"紛失",
+    answer:"ふんしつ",
+    choices:["ふんしつ","ぶんしつ","ふんじつ","ふしつ"]
+},
+{
+    kanji:"携帯電話",
+    answer:"けいたいでんわ",
+    choices:["けいたいでんわ","けいたでんわ","けいだいでんわ","けいでんわ"]
+},
+{
+    kanji:"新規契約",
+    answer:"しんきけいやく",
+    choices:["しんきけいやく","しんぎけいやく","しんきけんやく","しんきけいしゃく"]
+},
+{
+    kanji:"適用条件",
+    answer:"てきようじょうけん",
+    choices:["てきようじょうけん","てきようしょうけん","てきようじょうげん","てきようじょうかん"]
+},
+{
+    kanji:"乗り換え",
+    answer:"のりかえ",
+    choices:["のりかえ","のりぎえ","のりこえ","のりがえ"]
+},
+{
+    kanji:"契約変更",
+    answer:"けいやくへんこう",
+    choices:["けいやくへんこう","けいぞくへんこう","けいやくへんごう","けんやくへんこう"]
+},
+{
+    kanji:"月額料金",
+    answer:"げつがくりょうきん",
+    choices:["げつがくりょうきん","つきがくりょうきん","げつがくようきん","げっがくりょうきん"]
+},
+{
+    kanji:"日割り計算",
+    answer:"ひわりけいさん",
+    choices:["ひわりけいさん","にちわりけいさん","ひわりけいざん","にちわりけいざん"]
+},
+{
+    kanji:"契約回線",
+    answer:"けいやくかいせん",
+    choices:["けいやくかいせん","けいぞくかいせん","けいやくかいぜん","けいやくかいしん"]
+},
+{
+    kanji:"事務手数料",
+    answer:"じむてすうりょう",
+    choices:["じむてすうりょう","じむてすりょう","じむしゅすうりょう","じぶてすうりょう"]
+},
+{
+    kanji:"定期契約",
+    answer:"ていきけいやく",
+    choices:["ていきけいやく","ていぎけいやく","ていきけんやく","ていきけいしゃく"]
+},
+{
+    kanji:"回線数",
+    answer:"かいせんすう",
+    choices:["かいせんすう","かいせんず","かいせんそう","かいせんしゅう"]
+},
+{
+    kanji:"契約者",
+    answer:"けいやくしゃ",
+    choices:["けいやくしゃ","けいぞくしゃ","けいやくもの","けいやくじゃ"]
+},
+{
+    kanji:"割引適用",
+    answer:"わりびきてきよう",
+    choices:["わりびきてきよう","わりひきてきよう","わりびきてきょく","わりびきてきようう"]
+},
+{
+    kanji:"永年",
+    answer:"えいねん",
+    choices:["えいねん","えんねん","ようねん","えいにん"]
+},
+{
+    kanji:"加入",
+    answer:"かにゅう",
+    choices:["かにゅう","かにょう","かいにゅう","かゆう"]
+},
+{
+    kanji:"解約",
+    answer:"かいやく",
+    choices:["かいやく","かいしゃく","げやく","かいよく"]
+},
+{
+    kanji:"取得",
+    answer:"しゅとく",
+    choices:["しゅとく","しゅうとく","しゅどく","しゅうどく"]
+},
+{
+    kanji:"一括",
+    answer:"いっかつ",
+    choices:["いっかつ","いちかつ","いっかち","いちがつ"]
+},
+{
+    kanji:"分割",
+    answer:"ぶんかつ",
+    choices:["ぶんかつ","ぶんわり","ふんかつ","ぶんがつ"]
+},
+{
+    kanji:"手数料",
+    answer:"てすうりょう",
+    choices:["てすうりょう","てすりょう","てすうりょ","てずうりょう"]
+},
+{
+    kanji:"違約金",
+    answer:"いやくきん",
+    choices:["いやくきん","いけやくきん","いやくこん","いやっきん"]
+},
+{
+    kanji:"注意事項",
+    answer:"ちゅういじこう",
+    choices:["ちゅういじこう","ちゅうじじこう","ちゅういじごう","ちゅういじこ"]
+},
+{
+    kanji:"主回線",
+    answer:"しゅかいせん",
+    choices:["しゅかいせん","しゅうかいせん","しゅかいぜん","しゅかいしん"]
+},
+{
+    kanji:"親族",
+    answer:"しんぞく",
+    choices:["しんぞく","しんぞっく","しんそく","しんどく"]
+},
+{
+    kanji:"同居・別居",
+    answer:"どうきょ・べっきょ",
+    choices:["どうきょ・べっきょ","どうこ・べつこ","どうきょ・べつきょ","どうきょ・べっこ"]
+},
+{
+    kanji:"追加申込み",
+    answer:"ついかもうしこみ",
+    choices:["ついかもうしこみ","ついかしんこみ","ついかもうこみ","ついかもうしこうみ"]
+},
+{
+    kanji:"親戚",
+    answer:"しんせき",
+    choices:["しんせき","しんぞく","しんぜき","しんせぎ"]
+},
+{
+    kanji:"未満",
+    answer:"みまん",
+    choices:["みまん","みばん","みめん","みもん"]
+},
+{
+    kanji:"更新期間",
+    answer:"こうしんきかん",
+    choices:["こうしんきかん","こうじんきかん","こうしんじかん","こうしんきげん"]
+},
+{
+    kanji:"データ復旧",
+    answer:"データふっきゅう",
+    choices:["データふっきゅう","データふきゅう","データふっきゅ","データふきょう"]
+},{
+    kanji:"お得な特典",
+    answer:"おとくなとくてん",
+    choices:["おとくなとくてん","おとくなたてん","おとくなとくでん","おとくなとくけん"]
+},
+{
+    kanji:"記載",
+    answer:"きさい",
+    choices:["きさい","きざい","きせい","きざん"]
+},
+{
+    kanji:"条件",
+    answer:"じょうけん",
+    choices:["じょうけん","しょうけん","じょうげん","しょうけん"]
+},
+{
+    kanji:"当該期間",
+    answer:"とうがいきかん",
+    choices:["とうがいきかん","とうじきかん","とうがいじかん","とうじきげん"]
+},
+{
+    kanji:"自動更新",
+    answer:"じどうこうしん",
+    choices:["じどうこうしん","じとうこうしん","じどうこうじん","じどうこうせん"]
+},
+{
+    kanji:"一括請求",
+    answer:"いっかつせいきゅう",
+    choices:["いっかつせいきゅう","いちかつせいきゅう","いっかつせいこう","いっかつせいけい"]
+},
+{
+    kanji:"端末",
+    answer:"たんまつ",
+    choices:["たんまつ","だんまつ","たんばつ","だんばつ"]
+},
+{
+    kanji:"データ量到達",
+    answer:"データりょうとうたつ",
+    choices:["データりょうとうたつ","データりょうどうたつ","データようとうたつ","データりょうとたつ"]
+},
+{
+    kanji:"通信速度",
+    answer:"つうしんそくど",
+    choices:["つうしんそくど","つうしんそくと","つうしんはやさ","つうじんそくど"]
+},
+{
+    kanji:"無制限",
+    answer:"むせいげん",
+    choices:["むせいげん","むせげん","むしょうげん","むせいけん"]
+},
+{
+    kanji:"通話料・通話量",
+    answer:"つうわりょう",
+    choices:["つうわりょう","つうばりょう","つうわりょ","つうわよう"]
+},
+{
+    kanji:"使用料・使用量",
+    answer:"しようりょう",
+    choices:["しようりょう","しようよう","しようりょ","しようろう"]
+},
+{
+    kanji:"継続利用期間",
+    answer:"けいぞくりようきかん",
+    choices:["けいぞくりようきかん","けいしょくりようきかん","けいぞくりようじかん","けいぞくりょうきかん"]
+},
+{
+    kanji:"加算",
+    answer:"かさん",
+    choices:["かさん","かざん","かせん","かざん"]
+},
+{
+    kanji:"別途",
+    answer:"べっと",
+    choices:["べっと","べつと","べっど","べつど"]
+},
+{
+    kanji:"お支払い",
+    answer:"おしはらい",
+    choices:["おしはらい","おしばらい","おさはらい","おしはらえ"]
+},
+{
+    kanji:"超過",
+    answer:"ちょうか",
+    choices:["ちょうか","ちょうが","ちょうさ","ちょうけ"]
+},
+{
+    kanji:"通信環境",
+    answer:"つうしんかんきょう",
+    choices:["つうしんかんきょう","つうしんかんきょ","つうしんかんけい","つうしんかんこう"]
+},
+{
+    kanji:"混雑状況",
+    answer:"こんざつじょうきょう",
+    choices:["こんざつじょうきょう","こんざつじょうよう","こんざつじょうたい","こんざつじょうこう"]
+},
+{
+    kanji:"送受信",
+    answer:"そうじゅしん",
+    choices:["そうじゅしん","そうしゅしん","そうじゅうしん","そうじゅう"]
+},
+{
+    kanji:"補償",
+    answer:"ほしょう",
+    choices:["ほしょう","ほじょう","ほしょ","ほじょ"]
+},
+{
+    kanji:"故障",
+    answer:"こしょう",
+    choices:["こしょう","こぞう","こうしょう","こじょう"]
+},
+{
+    kanji:"水濡れ",
+    answer:"みずぬれ",
+    choices:["みずぬれ","みずぬり","みずながれ","みずぬられ"]
+},
+{
+    kanji:"盗難",
+    answer:"とうなん",
+    choices:["とうなん","とうだん","とうねん","ぬすみ"]
+},
+{
+    kanji:"紛失",
+    answer:"ふんしつ",
+    choices:["ふんしつ","ふんしゅつ","ぶんしつ","ふしつ"]
+},
+{
+    kanji:"交換電話機",
+    answer:"こうかんでんわき",
+    choices:["こうかんでんわき","こうがんでんわき","こうかんでんわきん","こうかんでんわ"]
+},
+{
+    kanji:"手続き",
+    answer:"てつづき",
+    choices:["てつづき","てつずき","てつつき","てずつき"]
+},
+{
+    kanji:"負担金",
+    answer:"ふたんきん",
+    choices:["ふたんきん","ふだんきん","ふたんこん","ふたんぎん"]
+},
+{
+    kanji:"修理代金",
+    answer:"しゅうりだいきん",
+    choices:["しゅうりだいきん","しゅりだいきん","しゅうりたいきん","しゅうりだいこん"]
+},
+{
+    kanji:"最大",
+    answer:"さいだい",
+    choices:["さいだい","さいたい","さいでい","さいだ"]
+},{
+    kanji:"共有",
+    answer:"きょうゆう",
+    choices:["きょうゆう","きょうよう","きょゆう","きょうゆ"]
+},
+{
+    kanji:"月々",
+    answer:"つきづき",
+    choices:["つきづき","げつげつ","つきつき","げつづき"]
+},
+{
+    kanji:"名義",
+    answer:"めいぎ",
+    choices:["めいぎ","なぎ","めぎ","なめぎ"]
+},
+{
+    kanji:"機種",
+    answer:"きしゅ",
+    choices:["きしゅ","きしゅう","きすう","きじゅ"]
+},
+{
+    kanji:"定額",
+    answer:"ていがく",
+    choices:["ていがく","じょうがく","ていかく","ていだく"]
+},
+{
+    kanji:"加入",
+    answer:"かにゅう",
+    choices:["かにゅう","かにょう","かいにゅう","かゆう"]
+},
+{
+    kanji:"解約",
+    answer:"かいやく",
+    choices:["かいやく","かいしゃく","げやく","かいよく"]
+},
+{
+    kanji:"取得",
+    answer:"しゅとく",
+    choices:["しゅとく","しゅうとく","しゅどく","しゅうどく"]
+},
+{
+    kanji:"一括",
+    answer:"いっかつ",
+    choices:["いっかつ","いちかつ","いっかち","いちがつ"]
+},
+{
+    kanji:"分割",
+    answer:"ぶんかつ",
+    choices:["ぶんかつ","ぶんわり","ふんかつ","ぶんがつ"]
+},
+{
+    kanji:"不正",
+    answer:"ふせい",
+    choices:["ふせい","ふしょう","ふせ","ふせえ"]
+},
+{
+    kanji:"手数料",
+    answer:"てすうりょう",
+    choices:["てすうりょう","てすりょう","てすうりょ","てずうりょう"]
+},
+{
+    kanji:"データ容量",
+    answer:"データようりょう",
+    choices:["データようりょう","データようよう","データりょうよう","データようろう"]
+},
+{
+    kanji:"翌月",
+    answer:"よくげつ",
+    choices:["よくげつ","よくつき","よくげち","よくがつ"]
+},
+{
+    kanji:"固定通信",
+    answer:"こていつうしん",
+    choices:["こていつうしん","こじつうしん","こていしょうしん","こていそうしん"]
+},
+{
+    kanji:"割賦契約",
+    answer:"かっぷけいやく",
+    choices:["かっぷけいやく","わりふけいやく","かつぷけいやく","かっぶけいやく"]
+},
+{
+    kanji:"不要",
+    answer:"ふよう",
+    choices:["ふよう","ふよ","ふょ","ふようう"]
+},
+{
+    kanji:"動画配信",
+    answer:"どうがはいしん",
+    choices:["どうがはいしん","どうがはいじん","どうかはいしん","どうがはいせん"]
+},
+{
+    kanji:"大容量",
+    answer:"だいようりょう",
+    choices:["だいようりょう","たいようりょう","だいようよう","だいりょう"]
+},
+{
+    kanji:"料金",
+    answer:"りょうきん",
+    choices:["りょうきん","りょきん","りょうこん","りょこん"]
+},
+{
+    kanji:"無料・有料",
+    answer:"むりょう・ゆうりょう",
+    choices:["むりょう・ゆうりょう","むりょう・ゆりょう","むりょ・ゆうりょう","むりょう・ゆうりゅう"]
+},
+{
+    kanji:"以前",
+    answer:"いぜん",
+    choices:["いぜん","いぜ","いぜんん","いぜい"]
+},
+{
+    kanji:"以降",
+    answer:"いこう",
+    choices:["いこう","いごう","いこうう","いご"]
+},
+{
+    kanji:"請求書",
+    answer:"せいきゅうしょ",
+    choices:["せいきゅうしょ","せいきょうしょ","せいきゅしょ","せいきゅうしょう"]
+},
+{
+    kanji:"通知",
+    answer:"つうち",
+    choices:["つうち","つうじ","つうちょ","つうこ"]
+},
+{
+    kanji:"指定",
+    answer:"してい",
+    choices:["してい","して","してえ","してぃ"]
+},
+{
+    kanji:"場合",
+    answer:"ばあい",
+    choices:["ばあい","ばいあい","ばあえ","ばえい"]
+},
+{
+    kanji:"合計",
+    answer:"ごうけい",
+    choices:["ごうけい","がっけい","ごうけ","ごけい"]
+},
+{
+    kanji:"保管",
+    answer:"ほかん",
+    choices:["ほかん","ぼかん","ほかんん","ほごかん"]
+},
+{
+    kanji:"接続",
+    answer:"せつぞく",
+    choices:["せつぞく","せつそく","せつぞこ","せつぞぐ"]
+},
+{
+    kanji:"残額",
+    answer:"ざんがく",
+    choices:["ざんがく","さんがく","ざんがこ","ざんがっく"]
+},
+{
+    kanji:"電源",
+    answer:"でんげん",
+    choices:["でんげん","てんげん","でんげ","でんげえ"]
+},
+{
+    kanji:"内訳",
+    answer:"うちわけ",
+    choices:["うちわけ","ないやく","うちやく","ないわけ"]
+},
+{
+    kanji:"口座振替",
+    answer:"こうざふりかえ",
+    choices:["こうざふりかえ","こうざしたがえ","こうざふりけえ","こうざふりがえ"]
+},
+{
+    kanji:"位置情報",
+    answer:"いちじょうほう",
+    choices:["いちじょうほう","いちじほう","いちじょうぼう","いちしょうほう"]
+},
+{
+    kanji:"初回",
+    answer:"しょかい",
+    choices:["しょかい","しょうかい","しょがい","しょけい"]
+},
+{
+    kanji:"限度額",
+    answer:"げんどがく",
+    choices:["げんどがく","けんどがく","げんどうがく","げんどがこ"]
+},
+{
+    kanji:"回復",
+    answer:"かいふく",
+    choices:["かいふく","かいぶく","かいふこ","かいふう"]
+},
+{
+    kanji:"店頭",
+    answer:"てんとう",
+    choices:["てんとう","てんどう","てんと","てんとうう"]
+},
+{
+    kanji:"個別",
+    answer:"こべつ",
+    choices:["こべつ","こべち","こべつう","こべつょ"]
+}
+,{
+    kanji:"音声",
+    answer:"おんせい",
+    choices:["おんせい","おんしょう","おんせ","おんせえ"]
+},
+{
+    kanji:"下取り",
+    answer:"したどり",
+    choices:["したどり","したとり","したごり","したどりい"]
+},
+{
+    kanji:"書面",
+    answer:"しょめん",
+    choices:["しょめん","しょてん","しょまん","しょもん"]
+},
+{
+    kanji:"緊急速報",
+    answer:"きんきゅうそくほう",
+    choices:["きんきゅうそくほう","けんきゅうそくほう","きんきょうそくほう","きんきゅうそこう"]
+},
+{
+    kanji:"応援",
+    answer:"おうえん",
+    choices:["おうえん","おうねん","おえん","おうえ"]
+},
+{
+    kanji:"持続",
+    answer:"じぞく",
+    choices:["じぞく","じぞう","じそく","じどう"]
+},
+{
+    kanji:"災害",
+    answer:"さいがい",
+    choices:["さいがい","ざいがい","さいかい","ざいかい"]
+},
+{
+    kanji:"税込み",
+    answer:"ぜいこみ",
+    choices:["ぜいこみ","ぜいごみ","ぜいこめ","ぜいこむ"]
+},
+{
+    kanji:"状態",
+    answer:"じょうたい",
+    choices:["じょうたい","じょうだい","しょうたい","じょたい"]
+},
+{
+    kanji:"拒否",
+    answer:"きょひ",
+    choices:["きょひ","きょび","きょうひ","きょへい"]
+},
+{
+    kanji:"実質",
+    answer:"じっしつ",
+    choices:["じっしつ","じつしつ","じっしち","じしつ"]
+},
+{
+    kanji:"回避",
+    answer:"かいひ",
+    choices:["かいひ","かいび","かえひ","かいへい"]
+},
+{
+    kanji:"確認",
+    answer:"かくにん",
+    choices:["かくにん","かくみん","かぐにん","かくに"]
+},
+{
+    kanji:"異なる",
+    answer:"ことなる",
+    choices:["ことなる","いなる","ことなり","ことぬる"]
+},
+{
+    kanji:"転送",
+    answer:"てんそう",
+    choices:["てんそう","てんぞう","てんしょう","てんそ"]
+},
+{
+    kanji:"対応",
+    answer:"たいおう",
+    choices:["たいおう","たいよう","たいこ","たいこう"]
+},
+{
+    kanji:"実際",
+    answer:"じっさい",
+    choices:["じっさい","じつさい","じっさ","じさい"]
+},
+{
+    kanji:"保留",
+    answer:"ほりゅう",
+    choices:["ほりゅう","ほりょう","ほりう","ほりゅ"]
+},
+{
+    kanji:"過失",
+    answer:"かしつ",
+    choices:["かしつ","かしつう","かせつ","かしち"]
+},
+{
+    kanji:"決済",
+    answer:"けっさい",
+    choices:["けっさい","けつさい","けっせい","けつせい"]
+},
+{
+    kanji:"削除",
+    answer:"さくじょ",
+    choices:["さくじょ","さくしょ","さくじ","さくよ"]
+},
+{
+    kanji:"有害",
+    answer:"ゆうがい",
+    choices:["ゆうがい","ゆうが","ゆうけい","ゆうかい"]
+},
+{
+    kanji:"税抜き",
+    answer:"ぜいぬき",
+    choices:["ぜいぬき","ぜいぬけ","ぜいぬこ","ぜいぬる"]
+},
+{
+    kanji:"ご自身",
+    answer:"ごじしん",
+    choices:["ごじしん","ごじにん","ごししん","ごじん"]
+},
+{
+    kanji:"保証",
+    answer:"ほしょう",
+    choices:["ほしょう","ほじょう","ほしょ","ほじょ"]
+},
+{
+    kanji:"高性能",
+    answer:"こうせいのう",
+    choices:["こうせいのう","こうぜいのう","こうせいよう","こうせいの"]
+},
+{
+    kanji:"違法",
+    answer:"いほう",
+    choices:["いほう","いぽう","いぼう","いほ"]
+},
+{
+    kanji:"取扱説明書",
+    answer:"とりあつかいせつめいしょ",
+    choices:["とりあつかいせつめいしょ","とりあつかせつめいしょ","とりつかいせつめいしょ","とりあつかいせつめいしょう"]
+},
+{
+    kanji:"予約",
+    answer:"よやく",
+    choices:["よやく","ようやく","よやくう","よやこ"]
+},
+{
+    kanji:"犯罪",
+    answer:"はんざい",
+    choices:["はんざい","ばんざい","はんせい","ばんせい"]
+},
+{
+    kanji:"充電",
+    answer:"じゅうでん",
+    choices:["じゅうでん","じうでん","じゅでん","じゅうで"]
+},
+{
+    kanji:"不良",
+    answer:"ふりょう",
+    choices:["ふりょう","ふろう","ふりょ","ふりょうう"]
+},
+{
+    kanji:"履歴",
+    answer:"りれき",
+    choices:["りれき","りへき","りりき","りれけ"]
+},
+{
+    kanji:"制限",
+    answer:"せいげん",
+    choices:["せいげん","せいけん","せいごん","せいげ"]
+},
+{
+    kanji:"同意",
+    answer:"どうい",
+    choices:["どうい","とうい","どうえ","どうう"]
+},
+{
+    kanji:"登録",
+    answer:"とうろく",
+    choices:["とうろく","とうりょく","とうろこ","とうろくう"]
+},
+{
+    kanji:"対象年齢",
+    answer:"たいしょうねんれい",
+    choices:["たいしょうねんれい","たいしょうねんり","たいしょうねんれ","たいしょうねんらい"]
+},
+{
+    kanji:"認証",
+    answer:"にんしょう",
+    choices:["にんしょう","にんしょうう","にんじょう","にんそう"]
+},
+{
+    kanji:"表示",
+    answer:"ひょうじ",
+    choices:["ひょうじ","ひようじ","ひょうし","ひょうち"]
+},
+{
+    kanji:"不適切",
+    answer:"ふてきせつ",
+    choices:["ふてきせつ","ふてきせち","ふてきせ","ふてきせん"]
+}
+
+];
+
+let quizSet1 = allQuizData.slice(0, 50);
+let quizSet2 = allQuizData.slice(50);
+
+let quizData = [];
+
+
+
+
+let currentSet = 1;
+quizData = quizSet1
+
+let current = 0;
+let wrongQuestions = [];
+let reviewMode = false;
+function startQuiz(set){
+
+    currentSet = set;  // ←追加
+
+    document.getElementById("start").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+
+    if(set === 1){
+        quizData = allQuizData.slice(0,50);
+    }else if(set === 2){
+        quizData = allQuizData.slice(50,100);
+    }else if(set == 3){
+        quizData = allQuizData.slice(100,150);
+    }else{
+        quizData = allQuizData.slice(150);
+    }
+
+    current = 0;
+    loadQuiz();
+}
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function loadQuiz(){
+
+    document.getElementById("result").textContent="";
+    document.getElementById("next").style.display="none";
+
+    const q = quizData[current];
+
+    document.getElementById("count").textContent =
+        (current + 1) + " / " + quizData.length;
+
+    document.getElementById("kanji").textContent=q.kanji;
+document.getElementById("set").textContent = currentSet;
+    const area=document.getElementById("choices");
+    area.innerHTML="";
+
+  shuffle(q.choices).forEach(choice=>{
+
+        const btn=document.createElement("button");
+        btn.textContent=choice;
+
+btn.onclick = function(){
+
+    if(choice===q.answer){
+
+        document.getElementById("result").textContent="〇 正解！";
+        document.getElementById("result").style.color="blue";
+
+    }else{
+
+        document.getElementById("result").textContent=
+        "× 不正解！ 正解は「"+q.answer+"」";
+        document.getElementById("result").style.color="red";
+
+        // 間違えた問題を保存
+        if(!wrongQuestions.includes(q)){
+            wrongQuestions.push(q);
+        }
+
+    }
+
+    document.querySelectorAll("#choices button").forEach(b=>{
+        b.disabled=true;
+    });
+
+    document.getElementById("next").style.display="inline-block";
+
+};
+
+        area.appendChild(btn);
+
+    });
+
+}
+
+function nextQuestion(){
+
+    current++;
+
+    if(current >= quizData.length){
+
+        // 1セット目が終わったら2セット目へ
+        if(currentSet === 1){
+            alert("次の50問に進みます！");
+            quizData = quizSet2;
+            currentSet = 2;
+            current = 0;
+        }else{
+
+            // 復習モード
+            if(reviewMode){
+                alert("復習も終了しました！");
+                return;
+            }
+
+            if(wrongQuestions.length > 0){
+                alert("間違えた問題をもう一度出題します！");
+                quizData = wrongQuestions;
+                wrongQuestions = [];
+                current = 0;
+                reviewMode = true;
+            }else{
+                alert("全問終了です！");
+                return;
+            }
+        }
+    }
+
+    loadQuiz();
+
+
+}
+loadQuiz();
+</script>
+
+</body>
+</html>
