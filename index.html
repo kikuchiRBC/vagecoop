@@ -5,8 +5,7 @@
 <title>ベジコープ漢字の読み方クイズ</title>
 
 <style>
-body{
-    font-family: "Yu Gothic", sans-serif;
+body{font-family: "Yu Gothic", sans-serif;
     text-align:center;
     background: linear-gradient(135deg,#4facfe,#00f2fe);
     min-height:100vh;
@@ -14,13 +13,17 @@ body{
 }
 
 /* タイトル */
-h1{    border:none;
+h1{ border:none;
     border-radius:12px;
     background:linear-gradient(45deg,#87ebff,#69dce9);
     color:white;
     font-size:2.5rem;
     text-shadow:2px 2px 5px rgba(0,0,0,0.3);
     margin-top:20px;
+}
+
+.random-btn:hover{
+    background-color: darkorange;
 }
 
 /* スコア */
@@ -56,6 +59,12 @@ h1{    border:none;
     margin:30px 0;
 }
 
+
+.random-btn{
+    background: linear-gradient(45deg,#2cff28,#0bc850) !important;
+    color:white !important;
+}
+
 /* 問題数 */
 #count{
     color:white;
@@ -65,28 +74,7 @@ h1{    border:none;
 }
 
 /* ボタン */
-button{
-    width:230px;
-    margin:10px;
-    padding:15px;
-    font-size:18px;
-    font-weight:bold;
-    border:none;
-    border-radius:12px;
-    background:linear-gradient(45deg,#126798,#729aff);
-    color:whitesmoke;
-    cursor:pointer;
-    transition:all .3s ease;
 
-
-
-text-shadow:
-    -1px -1px 0 rgb(61, 41, 153),
-     1px -1px 0 rgb(61, 41, 153),
-    -1px  1px 0 rgb(61, 41, 153),
-     1px  1px 0 rgb(61, 41, 153);
-
-}
 
 
 button:hover{
@@ -113,6 +101,28 @@ button:disabled{
     width:260px;
     background:linear-gradient(45deg,#00c853,#64dd17);
 }
+button{
+    width:230px;
+    margin:10px;
+    padding:15px;
+    font-size:24px;
+    font-weight:bold;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(45deg,#126798,#729aff);
+    color:whitesmoke;
+    cursor:pointer;
+    transition:all .3s ease;
+
+
+
+text-shadow:
+    -1px -1px 0 rgb(61, 41, 153),
+     1px -1px 0 rgb(61, 41, 153),
+    -1px  1px 0 rgb(61, 41, 153),
+     1px  1px 0 rgb(61, 41, 153);
+
+}
 </style>
 
 </head>
@@ -129,6 +139,7 @@ button:disabled{
     <button onclick="startQuiz(2)">B（51～100）</button>
     <button onclick="startQuiz(3)">C（101～150）</button>
      <button onclick="startQuiz(4)">D（151～197）</button>
+     <br> <button class="random-btn" onclick="startQuiz(5)">TEST✏30問</button>
     </div>
 
 <div id="quiz" style="display:none;">
@@ -1156,7 +1167,8 @@ let wrongQuestions = {
     1: [],
     2: [],
     3: [],
-    4: []
+    4: [],
+    5: []
 };
 let reviewMode = false;
 function makeChoices(q){
@@ -1207,9 +1219,20 @@ document.getElementById("miss").textContent = miss;
         quizData = allQuizData.slice(50,100);
     }else if(set == 3){
         quizData = allQuizData.slice(100,150);
-    }else{
+    }else if(set == 4){
         quizData = allQuizData.slice(150);
+   
+}else if(set == 5){
+    quizData = [...allQuizData];
+
+    for(let i = quizData.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [quizData[i], quizData[j]] = [quizData[j], quizData[i]];
     }
+
+    quizData = quizData.slice(0,30);
+}
+
 
     current = 0;
     loadQuiz();
@@ -1231,7 +1254,8 @@ wrongQuestions = {
     1: [],
     2: [],
     3: [],
-    4: []
+    4: [],
+    5: []
 };
 
 
@@ -1272,9 +1296,13 @@ btn.onclick = function(){
         "× 不正解！ 正解は「" + q.answer + "」";
         miss++;
 
-        if(!wrongQuestions[currentSet].includes(q)){
-            wrongQuestions[currentSet].push(q);
-        }
+
+if(currentSet != 5){
+    if(!wrongQuestions[currentSet].includes(q)){
+        wrongQuestions[currentSet].push(q);
+    }
+}
+
     }
 
     document.getElementById("score").textContent = score;
@@ -1339,8 +1367,21 @@ function nextQuestion(){
             return;
         }
 
-        // 間違いがあれば復習
-        if(wrongQuestions[currentSet].length > 0){
+// ランダム30問は復習なし
+if(currentSet == 5){
+
+    document.getElementById("choices").innerHTML = "";
+    document.getElementById("result").innerHTML =
+        "🏆 テスト30問終了！<br>" +
+        "30点中 " + score + " 点でした。";
+
+    document.getElementById("next").style.display = "none";
+    document.getElementById("nextSet").style.display = "none";
+    return;
+}
+
+// 間違いがあれば復習
+if(wrongQuestions[currentSet].length > 0){
 
             alert("セット" + currentSet + "の復習を行います");
 
@@ -1354,15 +1395,26 @@ function nextQuestion(){
             return;
         }
 
-        // 間違いなしでセット終了
-        document.getElementById("choices").innerHTML = "";
-        document.getElementById("result").textContent =
-        "セット" + currentSet + "終了！";
+// 間違いなしでセット終了
 
-        document.getElementById("next").style.display = "none";
-        document.getElementById("nextSet").style.display = "inline-block";
+document.getElementById("choices").innerHTML = "";
 
-        return;
+if(currentSet == 5){
+    document.getElementById("result").innerHTML =
+        "🏆 テスト30問終了！<br>30点中 " + score + " 点でした。";
+
+    document.getElementById("next").style.display = "none";
+    document.getElementById("nextSet").style.display = "none";
+    return;
+}
+
+document.getElementById("result").textContent =
+    "セット" + currentSet + "終了！";
+
+document.getElementById("next").style.display = "none";
+document.getElementById("nextSet").style.display = "inline-block";
+
+return;
     }
 
     loadQuiz();
