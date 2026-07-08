@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ベジコープ漢字の読み方クイズ</title>
 
 <style>
@@ -122,6 +123,90 @@ text-shadow:
     -1px  1px 0 rgb(61, 41, 153),
      1px  1px 0 rgb(61, 41, 153);
 
+}
+/* ===== スマホ対応 ===== */
+@media screen and (max-width: 768px){
+
+    h1{
+        font-size:1.4rem;
+        margin:10px;
+        padding:10px;
+    }
+
+    #scoreBoard{
+        position:static;
+        display:inline-block;
+        margin:10px auto;
+        font-size:18px;
+        padding:10px 15px;
+    }
+
+    #quiz{
+        width:95%;
+        padding:15px;
+        margin:10px auto;
+        border-radius:15px;
+    }
+
+    #kanji{
+        font-size:48px;
+        margin:20px 0;
+        word-break:break-word;
+    }
+
+    #count{
+        font-size:18px;
+        margin:10px 0;
+    }
+
+    button{
+        width:100%;
+        max-width:350px;
+        font-size:20px;
+        padding:14px;
+        margin:8px auto;
+        display:block;
+    }
+
+    #next,
+    #nextSet{
+        width:100%;
+        max-width:350px;
+    }
+
+    #result{
+        font-size:22px;
+        line-height:1.5;
+    }
+}
+
+/* 小型スマホ */
+@media screen and (max-width: 480px){
+
+    h1{
+        font-size:1.2rem;
+    }
+
+    #kanji{
+        font-size:38px;
+    }
+
+    button{
+        font-size:18px;
+        padding:12px;
+    }
+
+    #result{
+        font-size:18px;
+    }
+
+    #scoreBoard{
+        font-size:16px;
+    }
+
+    #count{
+        font-size:16px;
+    }
 }
 </style>
 
